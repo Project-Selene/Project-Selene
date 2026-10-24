@@ -5,10 +5,13 @@ export class Game {
 
 	private constructor(
 		private readonly id: number,
-		private readonly mode: FileSystemPermissionMode
-	) { }
+		private readonly mode: FileSystemPermissionMode,
+	) {}
 
-	public static async fromFileHandle(handle: FileSystemDirectoryHandle, mode: FileSystemPermissionMode = 'readwrite') {
+	public static async fromFileHandle(
+		handle: FileSystemDirectoryHandle,
+		mode: FileSystemPermissionMode = 'readwrite',
+	) {
 		const id = this.nextId++;
 		await filesystem.mountDirectoryHandle('/fs/internal/game/' + id + '/', handle);
 		return new Game(id, mode);
@@ -30,15 +33,13 @@ export class Game {
 		return this.id;
 	}
 
-	public async installModLoader() {
+	public async installModLoader(content: ReadableStream<Uint8Array>) {
 		if (this.mode === 'read') {
 			throw new Error('Cannot install modloader in a readonly folder');
 		}
 
-		//Download
-		await filesystem.mountHttp('/fs/internal/project-selene/', '//' + location.host + '/');
-		const stream = await filesystem.openFile('/fs/internal/project-selene/project-selene.zip');
-		await filesystem.writeFile('/fs/internal/game/' + this.id + '/project-selene.zip', stream);
+		//Write
+		await filesystem.writeFile('/fs/internal/game/' + this.id + '/project-selene.zip', content);
 
 		//Extract
 		await filesystem.mountZip(
@@ -51,7 +52,10 @@ export class Game {
 		);
 
 		const packageJson = await filesystem.readFile('/fs/internal/game/' + this.id + '/package.json');
-		await filesystem.writeFile('/fs/internal/game/' + this.id + '/package.json', packageJson.replace('terra/index.html', 'selene/index.html'))
+		await filesystem.writeFile(
+			'/fs/internal/game/' + this.id + '/package.json',
+			packageJson.replace('terra/index.html', 'selene/index.html'),
+		);
 
 		//Cleanup
 		await filesystem.delete('/fs/internal/game/' + this.id + '/project-selene.zip');

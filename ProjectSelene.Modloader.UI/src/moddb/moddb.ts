@@ -10,11 +10,11 @@ declare global {
 	}
 }
 
+export const apiBaseUrl = globalThis.window && window.DEBUG ? 'https://localhost:7086' : 'https://projectselene.org';
+
 export class ModDB {
-	private readonly baseUrl =
-		globalThis.window && window.DEBUG ? 'https://localhost:7086' : 'https://projectselene.org';
-	private readonly mods = new ModsClient(this.baseUrl, { fetch: (...args) => globalThis.fetch(...args) });
-	private readonly storage = new StorageClient(this.baseUrl, { fetch: (...args) => globalThis.fetch(...args) });
+	private readonly mods = new ModsClient(apiBaseUrl, { fetch: (...args) => globalThis.fetch(...args) });
+	private readonly storage = new StorageClient(apiBaseUrl, { fetch: (...args) => globalThis.fetch(...args) });
 
 	public async modList(): Promise<ModDto[]> {
 		if ((document.visibilityState as string) === 'prerender') {
