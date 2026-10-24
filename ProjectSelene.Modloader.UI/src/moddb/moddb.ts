@@ -5,6 +5,8 @@ declare global {
 		/** Is replaced during compilation with the actual value. Only use this as window.DEBUG. */
 		DEBUG?: boolean;
 		TEST?: boolean;
+		/** Is replaced during compilation with the loader version. Only use this as window.SELENE_VERSION. */
+		SELENE_VERSION: string;
 	}
 }
 

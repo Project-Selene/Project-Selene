@@ -1,4 +1,8 @@
+import pkg from '../package.json' with { type: 'json' };
 import { sassPlugin, postcssModules } from 'esbuild-sass-plugin';
+
+/** The loader version. Single source of truth: this package's package.json */
+export const version = pkg.version;
 
 /** @type {import('esbuild').BuildOptions} */
 export const options = {
@@ -41,6 +45,7 @@ export const options = {
 	define: {
 		'window.DEBUG': 'false',
 		'window.TEST': 'false',
+		'window.SELENE_VERSION': JSON.stringify(version),
 		__filename: '"some.js"',
 		'process.env.NODE_ENV': '"production"',
 	},

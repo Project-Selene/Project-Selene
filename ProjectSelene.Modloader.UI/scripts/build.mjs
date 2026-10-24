@@ -2,7 +2,7 @@ import esbuild from 'esbuild';
 import fs from 'fs';
 import { JSDOM } from 'jsdom';
 import JsZip from 'jszip';
-import { options } from './options.mjs';
+import { options, version } from './options.mjs';
 
 const html = await prerender();
 
@@ -41,6 +41,18 @@ await addFolderToZip(zip, 'build/', 'selene');
 zip.file('package.json', await fs.promises.readFile('./public/package.json'));
 const buffer = await zip.generateAsync({ type: 'nodebuffer' });
 await fs.promises.writeFile('build/project-selene.zip', buffer);
+
+// Written after the zip is generated so it is not included in it.
+const versionJson = JSON.stringify(
+	{
+		version,
+		url: '/project-selene.zip',
+		date: new Date().toISOString(),
+	},
+	undefined,
+	'\t',
+);
+await fs.promises.writeFile('build/version.json', versionJson + '\n');
 
 await fs.promises.copyFile('public/package.json', 'build/package.json');
 
