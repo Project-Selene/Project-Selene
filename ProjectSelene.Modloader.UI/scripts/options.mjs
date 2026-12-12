@@ -15,6 +15,7 @@ export const options = {
 	loader: {
 		'.html': 'file',
 		'.png': 'file',
+		'.avif': 'file',
 		'.svg': 'file',
 		'.json': 'file',
 		'.ico': 'file',
