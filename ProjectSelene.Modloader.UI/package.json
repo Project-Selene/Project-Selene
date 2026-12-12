@@ -29,8 +29,7 @@
     "debug": "node --inspect scripts/serve.mjs",
     "build": "node scripts/build.mjs",
     "serve": "node scripts/serve.mjs",
-    "build-dummy": "cd ../ProjectSelene.DummyGame && npm run build",
-    "test": "eslint **/*.ts **/*.tsx && npx prettier . --check && npm run build-dummy && jest && playwright test",
+    "test": "eslint **/*.ts **/*.tsx && npx prettier . --check && jest && playwright test",
     "update-snapshot": "node ./scripts/delete-screenshots.mjs && jest -u && playwright test --update-snapshots"
   },
   "eslintConfig": {

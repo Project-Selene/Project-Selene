@@ -8,10 +8,6 @@
   <Project Path="ProjectSelene.Application/ProjectSelene.Application.csproj" />
   <Project Path="ProjectSelene.Discord/ProjectSelene.Discord.csproj" />
   <Project Path="ProjectSelene.Domain/ProjectSelene.Domain.csproj" />
-  <Project Path="ProjectSelene.DummyGame/ProjectSelene.DummyGame.esproj">
-    <Build />
-    <Deploy />
-  </Project>
   <Project Path="ProjectSelene.Infrastructure/ProjectSelene.Infrastructure.csproj" />
   <Project Path="ProjectSelene.Modloader.API/ProjectSelene.Modloader.API.esproj">
     <Build />
