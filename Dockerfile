@@ -5,7 +5,7 @@ WORKDIR /app
 EXPOSE 80
 EXPOSE 443
 
-FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:10.0 AS dependencies
+FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:11.0 AS dependencies
 
 # Install NodeJS
 RUN apt-get update && \
@@ -21,31 +21,39 @@ RUN echo "deb [signed-by=/etc/apt/keyrings/nodesource.gpg] https://deb.nodesourc
 
 FROM dependencies AS build
     
-WORKDIR /src
-COPY ["ProjectSelene.Application/ProjectSelene.Application.csproj", "ProjectSelene.Application/"]
-COPY ["ProjectSelene.Discord/ProjectSelene.Discord.csproj", "ProjectSelene.Discord/"]
-COPY ["ProjectSelene.Domain/ProjectSelene.Domain.csproj", "ProjectSelene.Domain/"]
-COPY ["ProjectSelene.Infrastructure/ProjectSelene.Infrastructure.csproj", "ProjectSelene.Infrastructure/"]
-COPY ["ProjectSelene.Web/ProjectSelene.Web.csproj", "ProjectSelene.Web/"]
-COPY ["Directory.Build.props", "Directory.Packages.props", "global.json", "./"]
+WORKDIR /src/backend
+COPY ["backend/src/Application/Application.csproj", "src/Application/"]
+COPY ["backend/src/Discord/Discord.csproj", "src/Discord/"]
+COPY ["backend/src/Domain/Domain.csproj", "src/Domain/"]
+COPY ["backend/src/Infrastructure/Infrastructure.csproj", "src/Infrastructure/"]
+COPY ["backend/src/Web/Web.csproj", "src/Web/"]
+COPY ["backend/Directory.Build.props", "backend/Directory.Packages.props", "backend/global.json", "backend/.config", "./"]
 ARG TARGETARCH
-RUN dotnet restore -a $TARGETARCH "ProjectSelene.Web/ProjectSelene.Web.csproj"
+RUN dotnet tool restore
+RUN dotnet restore -a $TARGETARCH "src/Web/Web.csproj"
 
-COPY ["ProjectSelene.Modloader/package.json", "ProjectSelene.Modloader/tsconfig.json",  "ProjectSelene.Modloader/"]
-RUN mkdir ProjectSelene.Modloader/src/ && touch ProjectSelene.Modloader/src/index.ts
-COPY ["ProjectSelene.Modloader.UI/package.json", "ProjectSelene.Modloader.UI/"]
-COPY ["package.json", "package-lock.json", "./"]
+WORKDIR /src/frontend
+COPY ["frontend/modloader/package.json", "frontend/modloader/tsconfig.json",  "modloader/"]
+RUN mkdir modloader/src/ && touch modloader/src/index.ts
+COPY ["frontend/ui/package.json", "ui/"]
+COPY ["frontend/api/package.json", "api/"]
+COPY ["frontend/package.json", "frontend/package-lock.json", "./"]
 RUN npm ci --ignore-scripts
-COPY . .
+COPY frontend/ .
 RUN npm rebuild
-WORKDIR "/src/ProjectSelene.Modloader"
+WORKDIR /src/frontend/modloader
 RUN npm run build
-WORKDIR "/src/ProjectSelene.Modloader.UI"
+WORKDIR /src/frontend/ui
 RUN npm run build
-WORKDIR "/src/ProjectSelene.Web"
+
+
+WORKDIR /src/backend
+COPY backend/ .
+
+WORKDIR /src/backend/src/Web
 ARG TARGETARCH
-RUN dotnet publish "ProjectSelene.Web.csproj" -a $TARGETARCH -c Release -o /app/publish \
-    && cp -r ../ProjectSelene.Modloader.UI/build/* /app/publish/wwwroot/
+RUN dotnet publish "Web.csproj" -a $TARGETARCH -c Release -o /app/publish \
+    && cp -r /src/frontend/ui/build/* /app/publish/wwwroot/
 
 FROM base AS final
 WORKDIR /app

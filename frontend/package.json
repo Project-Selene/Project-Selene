@@ -1,0 +1,7 @@
+{
+    "workspaces": [
+        "modloader",
+        "api",
+        "ui"
+    ]
+}

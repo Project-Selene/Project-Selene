@@ -8,7 +8,7 @@ To get started with Project Selene simply open [https://projectselene.org/](http
 
 ## Development setup
 
-This project requires .NET 8 and NodeJS 20. Alternatively, one can use Docker using the Dockerfile in the root directory of the repository of this project to built it.
+This project requires .NET 11 and NodeJS 20. Alternatively, one can use Docker using the Dockerfile in the root directory of the repository of this project to built it.
 
 It is highly recommended to use a recent version of Visual Studio 2022 for C# development.
 
